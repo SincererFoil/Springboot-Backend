@@ -684,21 +684,17 @@ public class ProductService {
     /**
      * Returns all Products with a specific Wine Type
      *
-     * @param wineType the Wine Type
+     * @param wineTypeUUID the Wine Type UniqueId
      * @return list of Products
      */
-    public List<Product> getProductsByWineType(WineType wineType) {
+    public List<Product> getProductsByWineType(UUID wineTypeUUID) {
 
         // Checks if the Wine Type is valid
-        if (wineType == null || wineType.getUuid() == null) {
-            throw new IllegalArgumentException("Invalid Wine Type!");
-        }
+        WineType wineType = wineTypeRepository.findById(wineTypeUUID).orElseThrow(() -> new IllegalArgumentException("Wine Type does not exist"));
 
         // Loads the Wine Type and checks if it exists
-        WineType existingWineType = wineTypeRepository.findById(wineType.getUuid())
-                .orElseThrow(() -> new IllegalArgumentException("Wine Type does not exist!"));
 
-        return productRepository.findByWineType(existingWineType);
+        return productRepository.findByWineType(wineType);
     }
 
     /**
