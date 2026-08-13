@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -178,7 +180,7 @@ public class ProductService {
         Product product = getProductById(uuid);
 
         // Checks if the updated name equals the old product name
-        if (!product.getName().equals(name)) {
+        if (!Objects.equals(product.getName(), name)) {
             // Checks if the new name already exists
             if (productRepository.findByName(name).isPresent()) {
                 throw new IllegalArgumentException("Product name already exists!");
@@ -189,7 +191,7 @@ public class ProductService {
         }
 
         // Checks if the updated slug equals the old product slug
-        if (!product.getSlug().equals(slug)) {
+        if (!Objects.equals(product.getSlug(), slug)) {
             // Checks if the new slug already exist
             if (productRepository.findBySlug(slug).isPresent()) {
                 throw new IllegalArgumentException("Product slug already exists!");
@@ -200,22 +202,22 @@ public class ProductService {
         }
 
         // Checks if the updated description equals the old product description
-        if (!product.getDescription().equals(description)) {
+        if (!Objects.equals(product.getDescription(), description)) {
             // Sets the product description to the new updated description
             product.setDescription(description);
         }
 
         // Checks if the updated short description equals the old product short description
-        if (!product.getShortDescription().equals(shortDescription)) {
+        if (!Objects.equals(product.getShortDescription(), shortDescription)) {
             // Sets the product short description to the new updated short description
             product.setShortDescription(shortDescription);
         }
 
         // Checks if the updated price equals the old product price
-        if (!product.getPrice().equals(price)) {
+        if (!Objects.equals(product.getPrice(), price)) {
             // Checks if the price is greater than zero
-            if (price.compareTo(BigDecimal.ZERO) < 0) {
-                throw new IllegalArgumentException("Product price must be greater then zero!");
+            if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("Product price must be greater than zero!");
             }
 
             // Sets the product price to the new updated price
@@ -223,7 +225,7 @@ public class ProductService {
         }
 
         // Checks if the updated discount equals the old product discount
-        if (!product.getDiscountPercent().equals(discountPercent)) {
+        if (!Objects.equals(product.getDiscountPercent(), discountPercent)) {
             // Checks if the discount is not null and between 0 and 100%
             if (discountPercent != null && (discountPercent.compareTo(BigDecimal.ZERO) < 0 || discountPercent.compareTo(BigDecimal.valueOf(100)) > 0)) {
                 throw new IllegalArgumentException("Discount must be between 0 and 100!");
@@ -234,7 +236,7 @@ public class ProductService {
         }
 
         // Checks if the updated stock equals the old product stock
-        if (!(product.getStock() == stock)) {
+        if (product.getStock() != stock) {
             // Checks if the Stock is negative
             if (stock < 0) {
                 throw new IllegalArgumentException("Stock cannot be Negative!");
@@ -245,22 +247,139 @@ public class ProductService {
         }
 
         // Checks if the updated producer equals the old product producer
-        if (!product.getProducer().equals(producer)) {
+        if (!Objects.equals(product.getProducer(), producer)) {
 
             // Sets the new product producer
             product.setProducer(producer);
         }
 
         // Checks if the updated country equals the old product country
-        if (!product.getCountry().equals(country)) {
+        if (!Objects.equals(product.getCountry(), country)) {
 
             // Sets the product country to the new updated country
             product.setCountry(country);
         }
 
+        // Checks if the updated region equals the old product region
+        if (!Objects.equals(product.getRegion(), region)) {
 
+            // Sets the product region to the new updated product region
+            product.setRegion(region);
+        }
 
+        // Checks if the updated wine-type equals the old product wine-type
+        if (!Objects.equals(product.getWineType(), wineType)) {
+
+            // Checks if the new Wine-type is valid
+            if (wineType == null || wineType.getUuid() == null) {
+                throw new IllegalArgumentException("Invalid Wine Type!");
+            }
+
+            // Loads the new Wine-type from the database
+            WineType existingWineType = wineTypeRepository.findById(wineType.getUuid())
+                    .orElseThrow(() -> new IllegalArgumentException("The new Wine Type does not exist!"));
+
+            // Sets the product wine-type to the new updated product wine-type
+            product.setWineType(existingWineType);
+        }
+
+        // Checks if the updated ImageUrl equals the old product ImageUrl
+        if (!Objects.equals(product.getImageUrl(), imageUrl)) {
+            // Sets the product ImageUrl to the new updated product ImageUrl
+            product.setImageUrl(imageUrl);
+        }
+
+        // Checks if the updated Categories equals the old product categories
+        if (!Objects.equals(product.getCategories(), categories)) {
+
+            // Checks if the categories are null
+            if (categories == null) {
+                throw new IllegalArgumentException("Categories cannot be null!");
+            }
+
+            List<Category> existingCategories = new ArrayList<>();
+
+            // Checks if every new category exists
+            for (Category category : categories) {
+                if (category == null || category.getUuid() == null) {
+                    throw new IllegalArgumentException("Invalid category!");
+                }
+
+                Category existingCategory = categoryRepository.findById(category.getUuid())
+                        .orElseThrow(() -> new IllegalArgumentException("Category does not exist!"));
+
+                existingCategories.add(existingCategory);
+            }
+
+            // Sets the product categories to the new updated product categories
+            product.setCategories(existingCategories);
+        }
+
+        // Saves the updated Product
+        productRepository.save(product);
     }
+
+    /**
+     * Deletes a Product
+     *
+     * @param uuid the uuid of the product
+     */
+    public void deleteProduct(UUID uuid) {
+
+        // Loads the product and checks if the Product exists
+        Product product = getProductById(uuid);
+
+        // Deletes the product
+        productRepository.delete(product);
+    }
+
+    /**
+     * Activates a Product
+     *
+     * @param uuid the product unique id
+     */
+    public void activateProduct(UUID uuid) {
+
+        // Loads the product and checks if the Product exists
+        Product product = getProductById(uuid);
+
+        // Checks if the Product is active
+        if (product.isActive()) {
+            throw new IllegalArgumentException("Product is already active!");
+        }
+
+        // Activates the Product
+        product.setActive(true);
+
+        // Saves the updated Product
+        productRepository.save(product);
+    }
+
+    /**
+     * Deactivates a Product
+     *
+     * @param uuid the product unique id
+     */
+    public void deactivateProduct(UUID uuid) {
+
+        // Loads the product and checks if the Product exists
+        Product product = getProductById(uuid);
+
+        // Checks if the Product is already deactivated
+        if (!product.isActive()) {
+            throw new IllegalArgumentException("Product is already deactivated!");
+        }
+
+        // Deactivates the Product
+        product.setActive(false);
+
+        // Saves the updated Product
+        productRepository.save(product);
+    }
+
+
+
+
 
 
 
