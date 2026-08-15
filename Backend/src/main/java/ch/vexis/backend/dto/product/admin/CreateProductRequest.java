@@ -1,4 +1,4 @@
-package ch.vexis.backend.dto.product;
+package ch.vexis.backend.dto.product.admin;
 
 import jakarta.validation.constraints.*;
 

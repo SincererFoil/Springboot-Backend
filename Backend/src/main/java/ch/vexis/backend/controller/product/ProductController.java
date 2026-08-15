@@ -1,4 +1,4 @@
-package ch.vexis.backend.controller;
+package ch.vexis.backend.controller.product;
 
 import ch.vexis.backend.category.Category;
 import ch.vexis.backend.dto.product.ProductResponse;
@@ -19,49 +19,80 @@ public class ProductController {
 
     @GetMapping
     public List<ProductResponse> products() {
-        return productService.getAllProducts().stream().map(this::toResponse).toList();
+        return productService.getAllActiveProducts()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @GetMapping("/{uuid}")
     public ProductResponse productById(@PathVariable UUID uuid) {
-        return toResponse(productService.getProductById(uuid));
+
+        Product product = productService.getProductById(uuid);
+
+        if (!product.isActive()) {
+            throw new IllegalArgumentException("Product does not exist!");
+        }
+
+        return toResponse(product);
     }
 
     @GetMapping("/slug/{slug}")
     public ProductResponse productBySlug(@PathVariable String slug) {
-        return toResponse(productService.getProductBySlug(slug));
-    }
 
-    @GetMapping("/active")
-    public List<ProductResponse> activeProducts() {
-        return productService.getAllActiveProducts().stream().map(this::toResponse).toList();
+        Product product = productService.getProductBySlug(slug);
+
+        if (!product.isActive()) {
+            throw new IllegalArgumentException("Product does not exist!");
+        }
+
+        return toResponse(product);
     }
 
     @GetMapping("/search")
     public List<ProductResponse> searchProducts(@RequestParam String query) {
-        return productService.searchProducts(query).stream().map(this::toResponse).toList();
+        return productService.searchProducts(query)
+                .stream()
+                .filter(Product::isActive)
+                .map(this::toResponse)
+                .toList();
     }
 
     @GetMapping("/country/{country}")
     public List<ProductResponse> productsByCountry(@PathVariable String country) {
-        return productService.getProductsByCountry(country).stream().map(this::toResponse).toList();
+        return productService.getProductsByCountry(country)
+                .stream()
+                .filter(Product::isActive)
+                .map(this::toResponse)
+                .toList();
     }
 
     @GetMapping("/producer/{producer}")
     public List<ProductResponse> getProductsByProducer(@PathVariable String producer) {
-        return productService.getProductsByProducer(producer).stream().map(this::toResponse).toList();
+        return productService.getProductsByProducer(producer)
+                .stream()
+                .filter(Product::isActive)
+                .map(this::toResponse)
+                .toList();
     }
 
-    @GetMapping("/category/{category}")
-    public List<ProductResponse> getProductsByCategory(@PathVariable UUID category) {
-        return productService.getProductsByCategory(category).stream().map(this::toResponse).toList();
+    @GetMapping("/category/{categoryUuid}")
+    public List<ProductResponse> getProductsByCategory(@PathVariable UUID categoryUuid) {
+        return productService.getProductsByCategory(categoryUuid)
+                .stream()
+                .filter(Product::isActive)
+                .map(this::toResponse)
+                .toList();
     }
 
     @GetMapping("/wine-type/{wineTypeUuid}")
     public List<ProductResponse> getProductsByWineType(@PathVariable UUID wineTypeUuid) {
-        return productService.getProductsByWineType(wineTypeUuid).stream().map(this::toResponse).toList();
+        return productService.getProductsByWineType(wineTypeUuid)
+                .stream()
+                .filter(Product::isActive)
+                .map(this::toResponse)
+                .toList();
     }
-
 
     private ProductResponse toResponse(Product product) {
         return new ProductResponse(
@@ -87,6 +118,4 @@ public class ProductController {
                         .toList()
         );
     }
-
-
 }

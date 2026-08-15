@@ -1,7 +1,7 @@
-package ch.vexis.backend.controller;
+package ch.vexis.backend.controller.product;
 
 import ch.vexis.backend.category.Category;
-import ch.vexis.backend.dto.product.*;
+import ch.vexis.backend.dto.product.admin.*;
 import ch.vexis.backend.product.Product;
 import ch.vexis.backend.product.type.WineType;
 import ch.vexis.backend.service.CategoryService;
@@ -89,24 +89,44 @@ public class AdminProductController {
         );
     }
 
-    @PutMapping("/activate/{uuid}")
+    @PatchMapping("/{uuid}/activate")
     public void activateProduct(@PathVariable UUID uuid) {
         productService.activateProduct(uuid);
     }
 
-    @PutMapping("/deactivate/{uuid}")
+    @PatchMapping("/{uuid}/deactivate")
     public void deactivateProduct(@PathVariable UUID uuid) {
         productService.deactivateProduct(uuid);
     }
 
-    @PutMapping("/stock/increase/{uuid}")
+    @PatchMapping("/{uuid}/stock/increase")
     public void increaseStock(@PathVariable UUID uuid, @Valid @RequestBody StockRequest request) {
-        productService.increaseStock(uuid , request.amount());
+        productService.increaseStock(uuid, request.amount());
     }
 
-    @PutMapping("/stock/decrease/{uuid}")
+    @PatchMapping("/{uuid}/stock/decrease")
     public void decreaseStock(@PathVariable UUID uuid, @Valid @RequestBody StockRequest request) {
-        productService.decreaseStock(uuid , request.amount());
+        productService.decreaseStock(uuid, request.amount());
+    }
+
+    @PatchMapping("/{uuid}/discount")
+    public void setDiscount(@PathVariable UUID uuid, @Valid @RequestBody DiscountRequest request) {
+        productService.setDiscount(uuid, request.discount());
+    }
+
+    @PatchMapping("/{uuid}/discount/remove")
+    public void removeDiscount(@PathVariable UUID uuid) {
+        productService.removeDiscount(uuid);
+    }
+
+     @PatchMapping("/{uuid}/stock")
+     public void setStock(@PathVariable UUID uuid, @Valid @RequestBody StockRequest request) {
+        productService.setStock(uuid, request.amount());
+     }
+
+    @PatchMapping("/{uuid}/price")
+    public void changePrice(@PathVariable UUID uuid, @Valid @RequestBody PriceRequest request) {
+        productService.changePrice(uuid, request.price());
     }
 
     @GetMapping("/{uuid}")
