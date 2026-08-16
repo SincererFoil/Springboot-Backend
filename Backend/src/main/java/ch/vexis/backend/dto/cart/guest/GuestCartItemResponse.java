@@ -15,10 +15,10 @@ public record GuestCartItemResponse(
 
         BigDecimal price,
 
-        BigDecimal finalPrice,
-
         int amount,
 
-        BigDecimal totalPrice
+        BigDecimal totalPrice,
+
+        BigDecimal finalPrice
 ) {
 }
