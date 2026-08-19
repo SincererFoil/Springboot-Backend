@@ -165,8 +165,13 @@ public class CartService {
     }
 
     public Cart getCart(User user) {
-        return cartRepository.findByUserUuid(user.getUuid())
-                .orElseThrow(() -> new IllegalArgumentException("User does not have a Cart"));
+        Cart cart = cartRepository.findByUserUuid(user.getUuid())
+                .orElse(null);
+        if (cart == null) {
+            createCart(user);
+        }
+
+        return cartRepository.findByUserUuid(user.getUuid()).orElseThrow(() -> new IllegalArgumentException("Cart not found"));
     }
 
     public Cart createCart(User user) {

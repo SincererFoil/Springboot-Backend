@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/cart")
+@RequestMapping("/api/v1/cart/user")
 public class CartController {
 
     private final CartService cartService;

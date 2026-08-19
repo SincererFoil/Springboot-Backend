@@ -8,9 +8,12 @@ import ch.vexis.backend.product.Product;
 import ch.vexis.backend.user.User;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +25,68 @@ public class OrderService {
     private final CartService cartService;
     private final GuestCartService guestCartService;
     private final ProductService productService;
+    private final MailService mailService;
+
+    private final StringRedisTemplate redisTemplate;
+    private final int CANCEL_REQUEST_EXPIRATION_IN_MINUTES = 5;
+
+
+    public void confirmCancellation(User user, UUID orderUuid, String code) {
+
+        String key = "order:cancel:" + orderUuid + ":" + user.getUuid();
+
+        String savedCode = redisTemplate.opsForValue().get(key);
+
+        if (savedCode == null) {
+            throw new IllegalArgumentException("Cancellation code expired or does not exist!");
+        }
+
+        if (!savedCode.equals(code)) {
+            throw new IllegalArgumentException("Invalid cancellation code!");
+        }
+
+        Order order = getOrderById(orderUuid);
+
+        if (order.getUser() == null || !order.getUser().getUuid().equals(user.getUuid())) {
+            throw new IllegalArgumentException("Order does not belong to this user!");
+        }
+
+        cancelOrder(orderUuid);
+
+        redisTemplate.delete(key);
+
+        mailService.sendCancellationConfirmationMail(user.getEmail(), user.getFirstName(), user.getLastName());
+    }
+
+    public void requestCancellation(UUID userUuid, UUID orderUuid) {
+
+        Order order = getOrderById(orderUuid);
+
+        if (order.getUser() == null || !order.getUser().getUuid().equals(userUuid)) {
+            throw new IllegalArgumentException("Order does not belong to this user!");
+        }
+
+        SecureRandom random = new SecureRandom();
+
+        int number = random.nextInt(1_000_000);
+
+        String code = String.format("%06d", number);
+
+        String key = "order:cancel:" + orderUuid + ":" + userUuid;
+
+        redisTemplate.opsForValue().set(
+                key,
+                code,
+                Duration.ofMinutes(CANCEL_REQUEST_EXPIRATION_IN_MINUTES)
+        );
+
+        mailService.sendCancellationCodeMail(
+                order.getEmail(),
+                order.getFirstName(),
+                order.getLastName(),
+                code
+        );
+    }
 
     public void cancelOrder(UUID orderUuid) {
 
