@@ -88,6 +88,23 @@ public class OrderService {
         );
     }
 
+    private boolean isValidStatusTransition(OrderStatus current, OrderStatus next) {
+        return switch (current) {
+            case PENDING -> next == OrderStatus.CONFIRMED
+                    || next == OrderStatus.CANCELLED;
+
+            case CONFIRMED -> next == OrderStatus.PROCESSING
+                    || next == OrderStatus.CANCELLED;
+
+            case PROCESSING -> next == OrderStatus.SHIPPED
+                    || next == OrderStatus.CANCELLED;
+
+            case SHIPPED -> next == OrderStatus.DELIVERED;
+
+            case DELIVERED, CANCELLED -> false;
+        };
+    }
+
     public void cancelOrder(UUID orderUuid) {
 
         Order order = getOrderById(orderUuid);
@@ -96,17 +113,32 @@ public class OrderService {
             throw new IllegalArgumentException("Order is already cancelled!");
         }
 
+        order.getItems().forEach(item ->
+                productService.increaseStock(
+                        item.getProduct().getUuid(),
+                        item.getAmount()
+                )
+        );
+
         order.setStatus(OrderStatus.CANCELLED);
 
         orderRepository.save(order);
     }
 
     public void updateOrderStatus(UUID orderUuid, OrderStatus status) {
-
         Order order = getOrderById(orderUuid);
 
         if (status == null) {
             throw new IllegalArgumentException("Order status cannot be null!");
+        }
+
+        if (!isValidStatusTransition(order.getStatus(), status)) {
+            throw new IllegalArgumentException(
+                    "Cannot change order status from "
+                            + order.getStatus()
+                            + " to "
+                            + status
+            );
         }
 
         order.setStatus(status);
@@ -198,6 +230,7 @@ public class OrderService {
                 .country(country)
                 .street(street)
                 .houseNumber(houseNumber)
+                .status(OrderStatus.PENDING)
                 .items(orderItems)
                 .totalPrice(totalPrice)
                 .build();
@@ -281,6 +314,7 @@ public class OrderService {
                 .lastName(lastName)
                 .postalCode(postalCode)
                 .country(country)
+                .status(OrderStatus.PENDING)
                 .street(street)
                 .houseNumber(houseNumber)
                 .items(orderItems)
