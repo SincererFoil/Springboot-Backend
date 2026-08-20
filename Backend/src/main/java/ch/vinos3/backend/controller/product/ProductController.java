@@ -2,6 +2,7 @@ package ch.vinos3.backend.controller.product;
 
 import ch.vinos3.backend.category.Category;
 import ch.vinos3.backend.dto.product.ProductResponse;
+import ch.vinos3.backend.exception.ProductNotFoundException;
 import ch.vinos3.backend.product.Product;
 import ch.vinos3.backend.service.ProductService;
 import lombok.AllArgsConstructor;
@@ -31,7 +32,7 @@ public class ProductController {
         Product product = productService.getProductById(uuid);
 
         if (!product.isActive()) {
-            throw new IllegalArgumentException("Product does not exist!");
+            throw new ProductNotFoundException("Product does not exist!");
         }
 
         return toResponse(product);
@@ -43,7 +44,7 @@ public class ProductController {
         Product product = productService.getProductBySlug(slug);
 
         if (!product.isActive()) {
-            throw new IllegalArgumentException("Product does not exist!");
+            throw new ProductNotFoundException("Product does not exist!");
         }
 
         return toResponse(product);

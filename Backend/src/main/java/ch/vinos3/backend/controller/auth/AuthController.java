@@ -6,8 +6,11 @@ import ch.vinos3.backend.dto.auth.refresh.RefreshTokenRequest;
 import ch.vinos3.backend.dto.auth.refresh.RefreshTokenResponse;
 import ch.vinos3.backend.dto.auth.register.RegisterRequest;
 import ch.vinos3.backend.dto.auth.register.RegisterResponse;
+import ch.vinos3.backend.dto.auth.twofa.TwoFactorEnableConfirmRequest;
+import ch.vinos3.backend.dto.auth.verify.TwoFactorAuthenticationVerificationRequest;
 import ch.vinos3.backend.security.RefreshTokenService;
 import ch.vinos3.backend.service.AuthenticationService;
+import ch.vinos3.backend.service.TwoFactorService;
 import ch.vinos3.backend.user.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,28 @@ public class AuthController {
 
     private final AuthenticationService authenticationService;
     private final RefreshTokenService refreshTokenService;
+    private final TwoFactorService twoFactorService;
+
+
+    @PostMapping("/2fa/enable/confirm")
+    public void confirmEnable2fa(
+            @RequestBody TwoFactorEnableConfirmRequest request
+    ) {
+        twoFactorService.confirmEnable(
+                request.challengeId(),
+                request.code()
+        );
+    }
+
+    @PostMapping("/2fa/enable/request")
+    public String requestEnable2fa(@AuthenticationPrincipal User user) {
+        return twoFactorService.requestEnable(user);
+    }
+
+    @PostMapping("/2fa/verify")
+    public LoginResponse verify2fa(@Valid @RequestBody TwoFactorAuthenticationVerificationRequest request) {
+        return authenticationService.verifyTwoFactor(request.challengeId(), request.code());
+    }
 
     @PostMapping("/logout")
     public void logout(@Valid @RequestBody RefreshTokenRequest request) {
@@ -67,4 +92,7 @@ public class AuthController {
                 registerRequest.phoneNumber()
         );
     }
+
+
+
 }

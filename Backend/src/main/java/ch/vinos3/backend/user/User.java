@@ -45,6 +45,12 @@ public class User implements UserDetails {
 
     private boolean enabled;
 
+    @Builder.Default
+    private boolean twoFactorEnabled = false;
+
+    @Enumerated(EnumType.STRING)
+    private TwoFactorMethod twoFactorMethod;
+
     private Date lockedUntil;
 
     private Date createdAt;
