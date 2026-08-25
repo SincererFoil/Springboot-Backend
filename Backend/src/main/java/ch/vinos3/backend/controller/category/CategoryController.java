@@ -54,6 +54,7 @@ public class CategoryController {
 
     private CategoryResponse toResponse(Category category) {
         return new CategoryResponse(
+                category.getUuid(),
                 category.getName(),
                 category.getSlug(),
                 category.getDescription(),

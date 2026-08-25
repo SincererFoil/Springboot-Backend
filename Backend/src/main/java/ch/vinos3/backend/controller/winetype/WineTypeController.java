@@ -39,6 +39,7 @@ public class WineTypeController {
 
     private WineTypeResponse toResponse(WineType wineType) {
         return new WineTypeResponse(
+                wineType.getUuid(),
                 wineType.getName(),
                 wineType.getDescription()
         );
