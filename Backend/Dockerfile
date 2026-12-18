@@ -1,4 +1,4 @@
-FROM gradle:9.5.1-jdk17 AS build
+FROM gradle:9.5.1-jdk25 AS build
 
 WORKDIR /app
 
@@ -6,7 +6,7 @@ COPY . .
 
 RUN gradle bootJar --no-daemon
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 
