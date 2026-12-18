@@ -53,7 +53,10 @@ public class JwtService {
     }
 
     public List<String> extractRoles(String token) {
-        return extractAllClaims(token).get("roles", List.class);
+        List<?> roles = extractAllClaims(token).get("roles", List.class);
+
+        if (roles == null) return List.of();
+        return roles.stream().map(String.class::cast).toList();
     }
 
     public boolean isTokenExpired(String token) {
@@ -63,10 +66,7 @@ public class JwtService {
     public String generateToken(User user) {
         return Jwts.builder()
                 .subject(user.getUuid().toString())
-                .claim(
-                        "roles",
-                        user.getRoles()
-                                .stream()
+                .claim("roles", user.getRoles().stream()
                                 .map(Enum::name)
                                 .toList()
                 )

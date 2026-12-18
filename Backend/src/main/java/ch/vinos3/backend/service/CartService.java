@@ -30,11 +30,8 @@ public class CartService {
 
         Cart cart = getCart(user);
 
-        return cart.getItems()
-                .stream()
-                .map(item -> {
-                    return item.getAmount();
-                }).reduce(0, Integer::sum);
+        return cart.getItems().stream().map(item -> {
+            return item.getAmount();}).reduce(0, Integer::sum);
 
     }
 
